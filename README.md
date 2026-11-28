@@ -36,11 +36,8 @@ One-time steps in the admin console (https://login.tailscale.com/admin):
    file (before `./homeserver setup`). The server is then tagged `tag:server`:
    its login **never expires** and its subnet route is approved automatically.
 2. **DNS** > **Nameservers** > **Add nameserver** > **Custom** > `SERVER_IP`
-   (the LAN IP, not the 100.x one: Pi-hole only listens there), turn on
-   **Restrict to domain (Split DNS)** with domain `home`, and leave
-   **Override DNS servers** OFF. Only `*.home` names then go through Tailscale,
-   so if the tunnel drops, normal internet keeps working. (No Pi-hole ad blocking
-   away from home.)
+   (the LAN IP, not the 100.x one: Pi-hole only listens there), and turn on
+   **Override DNS servers**.
 
 Server asks to log in again? It's not tagged yet. Run `./homeserver setup` again.
 
