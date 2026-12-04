@@ -15,9 +15,12 @@ prepare() {
 ready() {
   echo "Waiting for Pi-hole to start..."
   sleep 15
-  dig +short +time=3 @"$SERVER_IP" google.com | grep -q . ||
+  # Test from inside the container: with pasta, this server itself cannot
+  # reach Pi-hole on SERVER_IP (other devices on the LAN can).
+  ask() { podman exec pihole dig +short +time=3 @127.0.0.1 "$1"; }
+  ask google.com | grep -q . ||
     die "DNS test failed. Check: ./homeserver logs pihole"
-  [ "$(dig +short +time=3 @"$SERVER_IP" "pihole.$HOME_DOMAIN")" = "$SERVER_IP" ] ||
+  [ "$(ask "pihole.$HOME_DOMAIN")" = "$SERVER_IP" ] ||
     die "*.$HOME_DOMAIN does not point to $SERVER_IP. Check: ./homeserver logs pihole"
   echo "Pi-hole is running: $URL   DNS: $SERVER_IP   *.$HOME_DOMAIN -> $SERVER_IP"
 }

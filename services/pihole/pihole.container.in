@@ -11,11 +11,15 @@ StartLimitIntervalSec=0
 [Container]
 Image=docker.io/pihole/pihole:latest
 ContainerName=pihole
-# Keep the real client IP (default rootless mode hides it).
-Network=slirp4netns:port_handler=slirp4netns
+# pasta: keeps the real client IP (default rootless mode hides it) and,
+# unlike slirp4netns, can publish ports on IPv6 too.
+Network=pasta
 # Only on the LAN IP, so it does not clash with systemd-resolved (127.0.0.53)
 PublishPort=@SERVER_IP@:53:53/tcp
 PublishPort=@SERVER_IP@:53:53/udp
+# IPv6: every IPv6 address of this server, so a new Telekom prefix still works
+PublishPort=[::]:53:53/tcp
+PublishPort=[::]:53:53/udp
 PublishPort=@SERVER_IP@:@PIHOLE_WEB_PORT@:80/tcp
 Environment=TZ=@TZ@
 Environment=FTLCONF_dns_listeningMode=all

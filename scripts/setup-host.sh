@@ -5,7 +5,7 @@ set -euo pipefail
 
 echo "1. Install tools"
 sudo apt update
-sudo apt install -y podman crun aardvark-dns netavark jq curl rsync bind9-dnsutils
+sudo apt install -y podman crun aardvark-dns netavark passt jq curl rsync bind9-dnsutils
 
 echo "2. Start my services at boot, even when I'm not logged in"
 sudo loginctl enable-linger "$USER"
@@ -22,14 +22,28 @@ echo "5. Jellyfin: use crun (needed for graphics chip access)"
 mkdir -p ~/.config/containers
 printf '[engine]\nruntime = "crun"\n' > ~/.config/containers/containers.conf
 
-echo "6. Pi-hole: allow normal users to open port 53, disable IPv6 on this host"
+echo "6. Pi-hole: allow normal users to open port 53, IPv6 on with one fixed address"
 #    Remove /etc/sysctl.d/99-pihole.conf and run 'sudo sysctl --system' to undo.
+#    No temporary IPv6 addresses: Pi-hole must answer from the same fixed
+#    address the router hands out as DNS (with several, the answer can come
+#    from the wrong one and clients ignore it).
 sudo tee /etc/sysctl.d/99-pihole.conf >/dev/null <<'EOF'
 net.ipv4.ip_unprivileged_port_start=53
-net.ipv6.conf.all.disable_ipv6=1
-net.ipv6.conf.default.disable_ipv6=1
+net.ipv6.conf.all.use_tempaddr=0
+net.ipv6.conf.default.use_tempaddr=0
 EOF
 sudo sysctl --system >/dev/null
+# Older versions of this script turned IPv6 off. Switch it back on now.
+sudo sysctl -q -w net.ipv6.conf.all.disable_ipv6=0 net.ipv6.conf.default.disable_ipv6=0
+# Also for the main network card right now: NetworkManager keeps its own
+# setting, and remove temporary addresses that already exist.
+iface="$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="dev") print $(i+1)}')"
+sudo sysctl -q -w "net.ipv6.conf.$iface.use_tempaddr=0"
+if command -v nmcli >/dev/null; then
+  conn="$(nmcli -g GENERAL.CONNECTION device show "$iface")"
+  [ -n "$conn" ] && sudo nmcli connection modify "$conn" ipv6.ip6-privacy 0
+fi
+sudo ip -6 addr flush dev "$iface" temporary || true
 
 echo "7. Tailscale: reach the home network from anywhere (subnet router)"
 #    Remove /etc/sysctl.d/99-tailscale.conf and run 'sudo apt remove tailscale' to undo.

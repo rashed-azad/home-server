@@ -31,4 +31,11 @@ and disable that one list in Web UI > Adlists.
   in [pihole.container.in](pihole.container.in) and install again.
 - At boot Pi-hole waits (up to 2 minutes) until the server has `SERVER_IP`, because
   Wi-Fi can connect after Pi-hole starts. If it still fails, it retries every 5 seconds.
-- IPv6: the host has it disabled (`setup-host.sh`) and Pi-hole never returns AAAA answers.
+- IPv6: Pi-hole also answers on every IPv6 address of the server (`[::]:53`), but
+  never returns AAAA answers (`filter-AAAA`). `setup-host.sh` turns off temporary
+  IPv6 addresses, so the server has one fixed `2003:...` address (see
+  `ip -6 addr show scope global`). Enter it in the router as the DNSv6 server.
+  Telekom can change the `2003:` prefix; then update the router.
+  Test from another device: `dig @<ipv6-address> example.com`
+- Pi-hole uses pasta networking. Other devices reach it on `SERVER_IP`, but the
+  server itself cannot (its own DNS goes to the router, so that is fine).
