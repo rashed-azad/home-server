@@ -37,5 +37,6 @@ and disable that one list in Web UI > Adlists.
   `ip -6 addr show scope global`). Enter it in the router as the DNSv6 server.
   Telekom can change the `2003:` prefix; then update the router.
   Test from another device: `dig @<ipv6-address> example.com`
-- Pi-hole uses pasta networking. Other devices reach it on `SERVER_IP`, but the
-  server itself cannot (its own DNS goes to the router, so that is fine).
+- Pi-hole uses pasta networking. Other devices can ask it for DNS on `SERVER_IP`,
+  but the server itself cannot (its own DNS goes to the router, so that is fine).
+  The web UI through Caddy still works.

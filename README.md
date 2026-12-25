@@ -46,6 +46,11 @@ On each phone or laptop: install Tailscale and log in. Linux laptops also need
 
 Test away from home (e.g. phone on mobile data, Tailscale on): open http://pihole.home.
 
+**Exit node (on demand):** on untrusted Wi-Fi, pick the server in the phone's
+Tailscale app under **Exit node**. All internet traffic then goes through home
+(websites see your home IP). Pick **None** to go back. IPv4 only: the server
+doesn't forward IPv6, because that would stop it getting its own IPv6 address.
+
 Notes:
 - Give your home network an unusual subnet in the router (e.g. `192.168.77.0/24`).
   If a network you visit uses the same one as home (often `192.168.0.x`/`192.168.1.x`), the server can't be reached.

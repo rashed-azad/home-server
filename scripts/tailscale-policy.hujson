@@ -8,9 +8,10 @@
 		"tag:server": ["autogroup:admin"],
 	},
 
-	// Approve the home network route of tag:server devices automatically
-	// (covers every private range, so changing LAN_SUBNET needs no click).
+	// Approve the home network route and the exit node of tag:server devices
+	// automatically (every private range, so changing LAN_SUBNET needs no click).
 	"autoApprovers": {
+		"exitNode": ["tag:server"],
 		"routes": {
 			"192.168.0.0/16": ["tag:server"],
 			"172.16.0.0/12":  ["tag:server"],

@@ -16,7 +16,7 @@ ready() {
   echo "Waiting for Pi-hole to start..."
   sleep 15
   # Test from inside the container: with pasta, this server itself cannot
-  # reach Pi-hole on SERVER_IP (other devices on the LAN can).
+  # ask Pi-hole for DNS on SERVER_IP (other devices on the LAN can).
   ask() { podman exec pihole dig +short +time=3 @127.0.0.1 "$1"; }
   ask google.com | grep -q . ||
     die "DNS test failed. Check: ./homeserver logs pihole"

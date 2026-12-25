@@ -45,7 +45,7 @@ if command -v nmcli >/dev/null; then
 fi
 sudo ip -6 addr flush dev "$iface" temporary || true
 
-echo "7. Tailscale: reach the home network from anywhere (subnet router)"
+echo "7. Tailscale: reach the home network from anywhere (subnet router + exit node)"
 #    Remove /etc/sysctl.d/99-tailscale.conf and run 'sudo apt remove tailscale' to undo.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ -f "$ROOT/.env" ] && { set -a; source "$ROOT/.env"; set +a; }
@@ -64,21 +64,21 @@ sudo sysctl --system >/dev/null
 ts_json() { tailscale status --json 2>/dev/null | jq -r "$1"; }
 if [ "$(ts_json .BackendState)" = "Running" ] &&
    [ "$(ts_json '.Self.Tags // [] | index("tag:server") != null')" = "true" ]; then
-  sudo tailscale set --advertise-routes="$LAN_SUBNET" --accept-dns=false
+  sudo tailscale set --advertise-routes="$LAN_SUBNET" --advertise-exit-node --accept-dns=false
 else
   echo "   Add the blocks from scripts/tailscale-policy.hujson to your policy file:"
   echo "   https://login.tailscale.com/admin/acls/file"
   read -r -p "   Press Enter when done. "
   echo "   If a link appears, open it to log this server in:"
   sudo tailscale up --advertise-tags=tag:server --advertise-routes="$LAN_SUBNET" \
-    --accept-dns=false --force-reauth
+    --advertise-exit-node --accept-dns=false --force-reauth
 fi
 if [ "$(ts_json '.Self.KeyExpiry // empty')" ]; then
   echo "   Warning: this server's login still expires. Check README.md > Remote access." >&2
 else
   echo "   Tailscale login never expires (tag:server)."
 fi
-echo "   Sharing $LAN_SUBNET over Tailscale. Finish the DNS step in README.md > Remote access."
+echo "   Sharing $LAN_SUBNET and an exit node over Tailscale. Finish the DNS step in README.md > Remote access."
 
 echo
 echo "Done. Reboot once, then: cp .env.example .env && nano .env && ./homeserver install all"
